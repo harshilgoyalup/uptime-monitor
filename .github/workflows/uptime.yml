@@ -1,0 +1,57 @@
+name: Uptime Monitor
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes
+  workflow_dispatch:          # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check sites
+        id: check
+        continue-on-error: true
+        run: python check.py sites.txt
+
+      - name: Write summary
+        if: always()
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update an issue if something is down
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="🚨 Site problem detected"
+          BODY="$(cat problems.md)
+
+          Checked at $(date -u '+%Y-%m-%d %H:%M UTC')
+
+          $(cat report.md)"
+          NUM=$(gh issue list --state open --search "$TITLE in:title" --json number -q '.[0].number')
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
+
+      - name: Close the issue when everything is back up
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NUM=$(gh issue list --state open --search "🚨 Site problem detected in:title" --json number -q '.[0].number')
+          if [ -n "$NUM" ]; then
+            gh issue close "$NUM" --comment "✅ All sites are back up ($(date -u '+%Y-%m-%d %H:%M UTC'))."
+          fi

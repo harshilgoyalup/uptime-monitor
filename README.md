@@ -25,3 +25,11 @@ Then open the **Actions** tab, click **Uptime Monitor**, and click **Run workflo
 - **Thresholds:** change `SLOW_MS` / `SSL_WARN_DAYS` at the top of `check.py`.
 
 Note: make sure your GitHub notification settings send emails for issues in your own repos (the default).
+
+---
+
+# Weekly Speed & SEO Report
+
+`.github/workflows/lighthouse.yml` runs Google Lighthouse (the tool behind PageSpeed Insights) on every site in `sites.txt` every **Monday at 9 AM IST**. It posts a scorecard issue with Speed, SEO, Accessibility and Best-practice scores plus the top speed fixes. The full HTML reports are attached to each run as **lighthouse-reports**.
+
+Run it now: **Actions** tab → **Weekly Speed & SEO Report** → **Run workflow**.

@@ -28,8 +28,12 @@ Note: make sure your GitHub notification settings send emails for issues in your
 
 ---
 
-# Weekly Speed & SEO Report
+# Daily Reel Idea (Instagram)
 
-`.github/workflows/lighthouse.yml` runs Google Lighthouse (the tool behind PageSpeed Insights) on every site in `sites.txt` every **Monday at 9 AM IST**. It posts a scorecard issue with Speed, SEO, Accessibility and Best-practice scores plus the top speed fixes. The full HTML reports are attached to each run as **lighthouse-reports**.
+`.github/workflows/daily-reel.yml` sends a ready-to-shoot reel idea for Ganpati Furnitures every day at **8 AM IST**: hook line, shot list, caption and hashtags. It arrives as a GitHub Issue, which emails you. Yesterday's issue closes automatically.
 
-Run it now: **Actions** tab → **Weekly Speed & SEO Report** → **Run workflow**.
+- **No setup:** it rotates through 42 ideas in `reels/ideas.json`. Edit or add your own anytime.
+- **Fresh AI ideas every day (free):** get a key at https://aistudio.google.com/apikey, then go to repo **Settings → Secrets and variables → Actions → New repository secret** and add it with the name `GEMINI_API_KEY`.
+- **Get it on your phone via Telegram:** message @BotFather on Telegram → `/newbot` → copy the token. Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`. Add the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+
+Run it now: **Actions** tab → **Daily Reel Idea** → **Run workflow**.

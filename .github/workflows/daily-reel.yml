@@ -1,0 +1,36 @@
+name: Daily Reel Idea
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # every day 8:00 AM IST (02:30 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make today's reel idea
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}          # optional
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}  # optional
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}      # optional
+        run: |
+          python3 reels/daily_reel.py
+          cat reel.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post as an issue (emails you)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create reel --color E4405F --force >/dev/null 2>&1 || true
+          # close yesterday's idea so only today's stays open
+          for n in $(gh issue list --label reel --state open --json number -q '.[].number'); do
+            gh issue close "$n" >/dev/null
+          done
+          gh issue create --title "$(cat title.txt)" --body-file reel.md --label reel
